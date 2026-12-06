@@ -2,7 +2,7 @@
 // 功能：
 //   1. 复用已有地区代理组，缺少时按代理目标地区创建 url-test 组
 //   2. 按服务（PayPal/OpenAI/TikTok等）创建 select 类型代理组，并添加对应规则
-//   3. 补建“♻️ 自动选择”，并为节点选择及引用它的代理组补齐自动选择和地区组
+//   3. 复用已有的“自动选择”组，缺少时补建，并为相关代理组补齐自动选择和地区组
 //   4. 将配置中的“狮城节点”统一替换为“新加坡节点”
 //
 // 用法：将此文件路径填入 Clash Verge → Settings → Extension Script
@@ -251,7 +251,10 @@ function buildRegionGroups(proxies) {
 
 function ensureAutoSelectProxyGroup(proxyGroups, existingNames, proxies) {
     var groupName = '♻️ 自动选择';
-    if (existingNames[groupName]) return;
+    if (existingNames[groupName]) return groupName;
+
+    var existingName = findProxyGroupNameByLabel(proxyGroups, '自动选择');
+    if (existingName) return existingName;
 
     var proxyNames = [];
     for (var i = 0; i < proxies.length; i++) {
@@ -260,7 +263,7 @@ function ensureAutoSelectProxyGroup(proxyGroups, existingNames, proxies) {
         proxyNames.push(name);
     }
 
-    if (proxyNames.length === 0) return;
+    if (proxyNames.length === 0) return '';
 
     proxyGroups.push({
         name: groupName,
@@ -271,14 +274,17 @@ function ensureAutoSelectProxyGroup(proxyGroups, existingNames, proxies) {
         tolerance: URL_TEST_TOLERANCE,
     });
     existingNames[groupName] = true;
+    return groupName;
 }
 
-function moveAutoSelectAfterNodeSelect(proxyGroups) {
+function moveAutoSelectAfterNodeSelect(proxyGroups, autoName) {
+    if (!autoName) return;
+
     var nodeIdx = -1;
     var autoIdx = -1;
     for (var i = 0; i < proxyGroups.length; i++) {
         if (proxyGroups[i].name === '🚀 节点选择') nodeIdx = i;
-        if (proxyGroups[i].name === '♻️ 自动选择') autoIdx = i;
+        if (proxyGroups[i].name === autoName) autoIdx = i;
     }
 
     if (nodeIdx < 0 || autoIdx < 0 || autoIdx === nodeIdx + 1) return;
@@ -289,13 +295,13 @@ function moveAutoSelectAfterNodeSelect(proxyGroups) {
     proxyGroups.splice(nodeIdx + 1, 0, autoGroup);
 }
 
-function findRegionProxyGroupName(proxyGroups, region) {
+function findProxyGroupNameByLabel(proxyGroups, label) {
     for (var i = 0; i < proxyGroups.length; i++) {
         var name = proxyGroups[i].name;
         if (typeof name !== 'string') continue;
         // 忽略名称前的图标和空白；返回原名，保留订阅中的引用方式。
-        var label = name.replace(/^[^A-Za-z0-9\u3400-\u9fff]*/, '').replace(/\s/g, '');
-        if (label === region + '节点') return name;
+        var normalizedName = name.replace(/^[^A-Za-z0-9\u3400-\u9fff]*/, '').replace(/\s/g, '');
+        if (normalizedName === label) return name;
     }
     return '';
 }
@@ -305,7 +311,7 @@ function ensureRegionProxyGroups(proxyGroups, existingNames, regionGroups) {
 
     for (var i = 0; i < KNOWN_REGIONS.length; i++) {
         var region = KNOWN_REGIONS[i];
-        var existingGroupName = findRegionProxyGroupName(proxyGroups, region);
+        var existingGroupName = findProxyGroupNameByLabel(proxyGroups, region + '节点');
         if (existingGroupName) {
             regionGroupNames.push(existingGroupName);
             continue;
@@ -332,10 +338,10 @@ function ensureRegionProxyGroups(proxyGroups, existingNames, regionGroups) {
     return regionGroupNames;
 }
 
-function buildUpstreamGroupNames(regionGroupNames, existingNames) {
+function buildUpstreamGroupNames(regionGroupNames, existingNames, autoName) {
     var upstreamGroupNames = [];
     if (existingNames['🚀 节点选择']) upstreamGroupNames.push('🚀 节点选择');
-    if (existingNames['♻️ 自动选择']) upstreamGroupNames.push('♻️ 自动选择');
+    if (autoName) upstreamGroupNames.push(autoName);
     for (var i = 0; i < regionGroupNames.length; i++) {
         upstreamGroupNames.push(regionGroupNames[i]);
     }
@@ -406,9 +412,8 @@ function canReachProxyGroup(groupsByName, fromName, targetName) {
     return false;
 }
 
-function injectAggregateGroups(proxyGroups, regionGroupNames, existingNames) {
+function injectAggregateGroups(proxyGroups, regionGroupNames, autoName) {
     var nodeName = '🚀 节点选择';
-    var autoName = '♻️ 自动选择';
     var groupsByName = buildProxyGroupMap(proxyGroups);
 
     for (var gi = 0; gi < proxyGroups.length; gi++) {
@@ -422,7 +427,7 @@ function injectAggregateGroups(proxyGroups, regionGroupNames, existingNames) {
         if (group.name !== nodeName && nodeIdx < 0) continue;
         var insertIdx = group.name === nodeName ? 0 : nodeIdx + 1;
 
-        if (existingNames[autoName]) {
+        if (autoName) {
             var autoIdx = choices.indexOf(autoName);
             if (autoIdx >= 0) {
                 choices.splice(autoIdx, 1);
@@ -462,14 +467,14 @@ function main(config, profileName) {
     var existingNames = buildExistingGroupNameMap(proxyGroups);
     var existingRules = buildExistingRuleMap(rules);
 
-    ensureAutoSelectProxyGroup(proxyGroups, existingNames, proxies);
-    moveAutoSelectAfterNodeSelect(proxyGroups);
+    var autoName = ensureAutoSelectProxyGroup(proxyGroups, existingNames, proxies);
+    moveAutoSelectAfterNodeSelect(proxyGroups, autoName);
     var regionGroups = buildRegionGroups(proxies);
     var regionGroupNames = ensureRegionProxyGroups(proxyGroups, existingNames, regionGroups);
-    var upstreamGroupNames = buildUpstreamGroupNames(regionGroupNames, existingNames);
+    var upstreamGroupNames = buildUpstreamGroupNames(regionGroupNames, existingNames, autoName);
 
     ensureServiceRuleProviders(config, proxyGroups, rules, existingNames, existingRules, upstreamGroupNames);
-    injectAggregateGroups(proxyGroups, regionGroupNames, existingNames);
+    injectAggregateGroups(proxyGroups, regionGroupNames, autoName);
 
     config['proxy-groups'] = proxyGroups;
     config.rules = rules;
