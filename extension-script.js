@@ -13,7 +13,7 @@
 // 是否走本地代理访问 GitHub（仅 Node 自更新备用缓存时使用）
 var USE_PROXY = true;
 // 本地代理地址
-var PROXY_URL = 'http://127.0.0.1:7897';
+var PROXY_URL = 'http://127.0.0.1:7891';
 
 // 新建自动选择和地区测速组时使用的参数（已有组保留原配置）
 var URL_TEST_INTERVAL = 300; // 测速间隔，单位：秒
@@ -29,7 +29,7 @@ var SITE_CONFIG = [
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/GenAI/Anthropic.list', icon: '🤖' },
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/GenAI/OpenAI.list', icon: '🤖' },
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Streaming/Video/TikTok.list', icon: '🎬' },
-    'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Streaming/Video/YouTube.list',
+    // 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Streaming/Video/YouTube.list',
 ];
 
 // ==================== 预拉取的域名缓存 ====================
