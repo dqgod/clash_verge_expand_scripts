@@ -29,6 +29,7 @@ var SITE_CONFIG = [
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/GenAI/Anthropic.list', icon: '🤖' },
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/GenAI/OpenAI.list', icon: '🤖' },
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Streaming/Video/TikTok.list', icon: '🎬' },
+    { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Google/Google.list', icon: '🔍'},
     // 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/Streaming/Video/YouTube.list',
 ];
 
