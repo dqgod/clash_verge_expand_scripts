@@ -24,6 +24,7 @@ var URL_TEST_TOLERANCE = 50; // 延迟容差，单位：毫秒
 //   1. 仅 URL 字符串 → 自动从文件名提取名称，默认图标 🌐
 //   2. {url, icon} 对象 → 可覆盖图标（name 仍自动提取）
 // 新增服务只需添加一行 URL 即可，无需手动指定 name/icon
+//https://github.com/ConnersHua/RuleGo/tree/master
 var SITE_CONFIG = [
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/PayPal.list', icon: '💳' },
     { url: 'https://raw.githubusercontent.com/ConnersHua/RuleGo/refs/heads/master/Surge/Ruleset/Extra/GenAI/Anthropic.list', icon: '🤖' },
